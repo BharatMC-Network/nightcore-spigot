@@ -27,3 +27,11 @@ jobs:
       - name: Build nightcore-spigot
         working-directory: nightcore-spigot
         run: mvn -B clean package
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NightCore
+          path: |
+            nightcore-spigot/target/nightcore-*.jar
+            nightcore-spigot/main/target/main-*-shaded.jar
+          if-no-files-found: error
