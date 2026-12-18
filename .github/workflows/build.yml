@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,3 +37,25 @@ jobs:
             nightcore-spigot/target/nightcore-*.jar
             nightcore-spigot/main/target/main-*-shaded.jar
           if-no-files-found: error
+      - name: Prepare Release Assets & Checksum
+        id: rel
+        working-directory: nightcore-spigot
+        run: |
+          JAR=$(ls target/nightcore-*.jar | head -n 1)
+          test -f "$JAR"
+          sha256sum "$JAR" > "${JAR}.sha256"
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          TS=$(date +'%Y.%m.%d-%H%M')
+          echo "jar=nightcore-spigot/$JAR" >> $GITHUB_OUTPUT
+          echo "sha=nightcore-spigot/${JAR}.sha256" >> $GITHUB_OUTPUT
+          echo "tag=v2.15.3-${TS}-${SHORT_SHA}" >> $GITHUB_OUTPUT
+      - name: Publish GitHub Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: NightCore (${{ steps.rel.outputs.tag }})
+          body: "Automated build from `${{ github.sha }}` on `${{ github.ref_name }}`."
+          files: |
+            ${{ steps.rel.outputs.jar }}
+            ${{ steps.rel.outputs.sha }}
