@@ -120,12 +120,16 @@ public class CoreManager extends AbstractManager<NightCore> {
     }
 
     private void tickMenus() {
-        new HashSet<>(AbstractMenu.PLAYER_MENUS.values()).forEach(menu -> {
-            if (menu.getOptions().isReadyToRefresh()) {
-                menu.flush();
-                menu.getOptions().setLastAutoRefresh(System.currentTimeMillis());
-            }
-        });
-        MenuRegistry.getViewers().stream().map(MenuViewer::getMenu).distinct().forEach(Menu::tick);
+        if (!AbstractMenu.PLAYER_MENUS.isEmpty()) {
+            new HashSet<>(AbstractMenu.PLAYER_MENUS.values()).forEach(menu -> {
+                if (menu.getOptions().isReadyToRefresh()) {
+                    menu.flush();
+                    menu.getOptions().setLastAutoRefresh(System.currentTimeMillis());
+                }
+            });
+        }
+        if (!MenuRegistry.getViewers().isEmpty()) {
+            MenuRegistry.getViewers().stream().map(MenuViewer::getMenu).distinct().forEach(Menu::tick);
+        }
     }
 }
